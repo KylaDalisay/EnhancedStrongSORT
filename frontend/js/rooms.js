@@ -1,7 +1,7 @@
 
 /* =========================================
    EnhancedStrongSORT
-   Phase 2.2 — Room and Camera Management
+   Phase 2.3 — Room and Equipment Integration
    Frontend prototype only
    ========================================= */
 
@@ -50,9 +50,13 @@
             id: String(room.id || makeId('ROOM')),
             number: String(room.number || ''),
             name: String(room.name || ''),
-            zones: Array.isArray(room.zones) ? room.zones : [],
+            zones: Array.isArray(room.zones)
+              ? room.zones.map(String)
+              : [],
             active: room.active !== false,
-            cameras: Array.isArray(room.cameras) ? room.cameras : []
+            cameras: Array.isArray(room.cameras)
+              ? room.cameras
+              : []
           };
         });
       }
@@ -60,6 +64,12 @@
       rooms = [];
       console.warn('Saved room data could not be loaded.', error);
     }
+  }
+
+  function roomById(id) {
+    return rooms.find(function (room) {
+      return room.id === String(id);
+    }) || null;
   }
 
   function cameraStatus(camera) {
@@ -77,9 +87,84 @@
     return 'p-idle';
   }
 
-  function roomById(id) {
-    return rooms.find(function (room) {
-      return room.id === id;
+  /*
+   * Public interface used by app.js.
+   * Returns copies so other modules cannot accidentally
+   * modify the room records without using this module.
+   */
+  window.ETSRooms = {
+    getRooms: function () {
+      return rooms.map(function (room) {
+        return {
+          id: room.id,
+          number: room.number,
+          name: room.name,
+          zones: room.zones.slice(),
+          active: room.active,
+          cameras: room.cameras.map(function (camera) {
+            return {
+              id: camera.id,
+              name: camera.name,
+              source: camera.source || '',
+              active: camera.active !== false
+            };
+          })
+        };
+      });
+    },
+
+    getActiveRooms: function () {
+      return rooms.filter(function (room) {
+        return room.active;
+      }).map(function (room) {
+        return {
+          id: room.id,
+          number: room.number,
+          name: room.name,
+          zones: room.zones.slice(),
+          active: true
+        };
+      });
+    },
+
+    getRoomById: function (id) {
+      var room = roomById(id);
+      if (!room) return null;
+
+      return {
+        id: room.id,
+        number: room.number,
+        name: room.name,
+        zones: room.zones.slice(),
+        active: room.active
+      };
+    },
+
+    isValidAssignment: function (roomId, zone) {
+      var room = roomById(roomId);
+
+      if (!room || !room.active) return false;
+
+      if (!zone) return true;
+
+      return room.zones.indexOf(String(zone)) !== -1;
+    }
+  };
+
+  function getEquipmentForRoom(roomId) {
+    if (!window.ETS ||
+        typeof window.ETS.getEquipment !== 'function') {
+      return [];
+    }
+
+    return window.ETS.getEquipment().filter(function (item) {
+      return item.roomId === roomId;
+    });
+  }
+
+  function getEquipmentForZone(roomId, zone) {
+    return getEquipmentForRoom(roomId).filter(function (item) {
+      return item.zone === zone;
     });
   }
 
@@ -158,16 +243,20 @@
 
   function renderRoom(room) {
     var cameras = room.cameras || [];
+
     var activeCameras = cameras.filter(function (camera) {
       return camera.active !== false;
     });
+
+    var equipment = getEquipmentForRoom(room.id);
 
     return '<section class="card room-card">' +
       '<div class="room-heading">' +
         '<div><span class="room-code">' + esc(room.number) + '</span>' +
         '<h3>' + esc(room.name || 'Unnamed room') + '</h3>' +
         '<small>' + (room.active ? 'Active room' : 'Deactivated room') +
-          ' · ' + activeCameras.length + ' active camera(s)</small></div>' +
+          ' · ' + activeCameras.length + ' active camera(s)' +
+          ' · ' + equipment.length + ' equipment item(s)</small></div>' +
         '<span class="pill ' + (room.active ? 'p-ok' : 'p-idle') + '">' +
           (room.active ? 'Active' : 'Inactive') + '</span>' +
       '</div>' +
@@ -176,7 +265,10 @@
         '<b>Room zones</b>' +
         (room.zones.length
           ? room.zones.map(function (zone) {
-              return '<span class="zone-tag">' + esc(zone) + '</span>';
+              var count = getEquipmentForZone(room.id, zone).length;
+
+              return '<span class="zone-tag">' + esc(zone) +
+                ' <span class="m">(' + count + ')</span></span>';
             }).join('')
           : '<span class="hint">No zones configured</span>') +
       '</div>' +
@@ -218,6 +310,11 @@
       }).length;
     }, 0);
 
+    var totalEquipment = window.ETS &&
+      typeof window.ETS.getEquipment === 'function'
+      ? window.ETS.getEquipment().length
+      : 0;
+
     return '<div class="top"><div>' +
       '<h1>Rooms &amp; Cameras</h1>' +
       '<div class="sub">Manage laboratory rooms, their zones, and assigned cameras.</div>' +
@@ -228,6 +325,8 @@
         activeRooms.length + '</strong><small>Configured laboratory rooms</small></div>' +
       '<div class="stat"><p>Active Cameras</p><strong>' +
         activeCameraCount + '</strong><small>Assigned to active rooms</small></div>' +
+      '<div class="stat"><p>Registered Equipment</p><strong>' +
+        totalEquipment + '</strong><small>Across configured rooms</small></div>' +
     '</div>' +
 
     '<div class="card">' +
@@ -267,15 +366,19 @@
       saveRoomButton.onclick = function () {
         var number = document.getElementById('roomNumber').value.trim();
         var name = document.getElementById('roomName').value.trim();
+
         var zones = document.getElementById('roomZones').value
           .split(',')
-          .map(function (zone) { return zone.trim(); })
+          .map(function (zone) {
+            return zone.trim();
+          })
           .filter(Boolean);
 
         var message = document.getElementById('roomFormMessage');
 
         if (!number || !name) {
-          message.textContent = 'Enter both a room number/code and a room name.';
+          message.textContent =
+            'Enter both a room number/code and a room name.';
           return;
         }
 
@@ -284,13 +387,16 @@
           return;
         }
 
+        zones = Array.from(new Set(zones));
+
         var duplicate = rooms.some(function (room) {
           return room.number.toLowerCase() === number.toLowerCase() &&
             room.id !== editingRoomId;
         });
 
         if (duplicate) {
-          message.textContent = 'That room number/code is already in use.';
+          message.textContent =
+            'That room number/code is already in use.';
           return;
         }
 
@@ -299,16 +405,33 @@
             id: makeId('ROOM'),
             number: number,
             name: name,
-            zones: Array.from(new Set(zones)),
+            zones: zones,
             active: true,
             cameras: []
           });
         } else {
           var room = roomById(editingRoomId);
           if (!room) return;
+
+          var removedZones = room.zones.filter(function (oldZone) {
+            return zones.indexOf(oldZone) === -1;
+          });
+
+          var assignedEquipment = removedZones.filter(function (zone) {
+            return getEquipmentForZone(room.id, zone).length > 0;
+          });
+
+          if (assignedEquipment.length) {
+            message.textContent =
+              'Cannot remove these zones because equipment is assigned to them: ' +
+              assignedEquipment.join(', ') +
+              '. Reassign the equipment first.';
+            return;
+          }
+
           room.number = number;
           room.name = name;
-          room.zones = Array.from(new Set(zones));
+          room.zones = zones;
         }
 
         editingRoomId = null;
@@ -358,7 +481,7 @@
     if (saveCameraButton) {
       saveCameraButton.onclick = function () {
         var room = roomById(addingCameraTo);
-        if (!room) return;
+        if (!room || !room.active) return;
 
         var name = document.getElementById('cameraName').value.trim();
         var source = document.getElementById('cameraSource').value.trim();
@@ -377,7 +500,8 @@
         });
 
         if (duplicate) {
-          message.textContent = 'An active camera with that ID already exists.';
+          message.textContent =
+            'An active camera with that ID already exists.';
           return;
         }
 
@@ -409,13 +533,16 @@
         if (!room) return;
 
         var cameraId = button.getAttribute('data-edit-camera');
+
         var camera = room.cameras.find(function (item) {
           return item.id === cameraId;
         });
+
         if (!camera) return;
 
         var name = window.prompt('Camera name / ID:', camera.name);
         if (name === null) return;
+
         name = name.trim();
 
         if (!name) {
@@ -423,10 +550,24 @@
           return;
         }
 
+        var duplicate = rooms.some(function (item) {
+          return item.cameras.some(function (other) {
+            return other !== camera &&
+              other.id.toLowerCase() === name.toLowerCase() &&
+              other.active !== false;
+          });
+        });
+
+        if (duplicate) {
+          window.alert('An active camera with that ID already exists.');
+          return;
+        }
+
         var source = window.prompt(
           'Camera source (leave blank if not configured):',
           camera.source || ''
         );
+
         if (source === null) return;
 
         camera.name = name;
@@ -444,9 +585,11 @@
         if (!room) return;
 
         var cameraId = button.getAttribute('data-deactivate-camera');
+
         var camera = room.cameras.find(function (item) {
           return item.id === cameraId;
         });
+
         if (!camera) return;
 
         camera.active = camera.active === false;
@@ -460,7 +603,9 @@
     load();
 
     if (!window.R || !window.VIEWS || !window.route) {
-      console.error('Room management could not initialize: app.js must load first.');
+      console.error(
+        'Room management could not initialize: app.js must load first.'
+      );
       return;
     }
 
