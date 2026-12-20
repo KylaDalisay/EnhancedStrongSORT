@@ -1,0 +1,143 @@
+
+:root {
+  --bg: #e6f0eb;
+  --side: #f1f8f5;
+  --card: #f7fbf9;
+  --line: #b7d5c8;
+  --tx: #12231d;
+  --mut: #54675f;
+  --teal: #0f766e;
+  --tealbg: #d8f2ec;
+  --red: #c2362b;
+  --amb: #a85a05;
+  --nav: #e3efe9;
+  --navb: #a8cbbb;
+  --navtx: #28403a;
+  --navab: #0f766e;
+  --tx2: #3b5148;
+  --mc: #44594f;
+  --inp: #eaf3ef;
+  --btnbg: #f1f8f5;
+  --btntx: #28403a;
+  --gobg: #0f766e;
+  --gotx: #ffffff;
+  --zone: #eef6f2;
+  --zwb: #fff5e8;
+  --zwl: #e0a25a;
+  --badgebg: #fde4e1;
+  --logobg: #0f766e;
+  --logotx: #ffffff;
+  --note: #587068;
+  --gl: #74bba2;
+
+  color-scheme: light;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+/* Automatically follow the operating system theme unless manually overridden */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --bg: #0c1215;
+    --side: #0e161a;
+    --card: #12191d;
+    --line: #1f2b30;
+    --tx: #f1f5f6;
+    --mut: #8a979c;
+    --teal: #4ee3c1;
+    --tealbg: #0c2923;
+    --red: #ff6b5e;
+    --amb: #f5a04a;
+    --nav: #6f7376;
+    --navb: #e8eaeb;
+    --navtx: #dfe3e4;
+    --navab: #fff;
+    --tx2: #bcc8cc;
+    --mc: #9fb0b5;
+    --inp: #0e1519;
+    --btnbg: #12191d;
+    --btntx: #cfd8db;
+    --gobg: #6fe0c7;
+    --gotx: #06231d;
+    --zone: #10171a;
+    --zwb: #20180f;
+    --zwl: #8a5a22;
+    --badgebg: #3a1612;
+    --logobg: #4ee3c1;
+    --logotx: #06231d;
+    --note: #6b787d;
+    --gl: #1f2b30;
+
+    color-scheme: dark;
+  }
+}
+
+/* Manually selected dark theme */
+:root[data-theme="dark"] {
+  --bg: #0c1215;
+  --side: #0e161a;
+  --card: #12191d;
+  --line: #1f2b30;
+  --tx: #f1f5f6;
+  --mut: #8a979c;
+  --teal: #4ee3c1;
+  --tealbg: #0c2923;
+  --red: #ff6b5e;
+  --amb: #f5a04a;
+  --nav: #6f7376;
+  --navb: #e8eaeb;
+  --navtx: #dfe3e4;
+  --navab: #fff;
+  --tx2: #bcc8cc;
+  --mc: #9fb0b5;
+  --inp: #0e1519;
+  --btnbg: #12191d;
+  --btntx: #cfd8db;
+  --gobg: #6fe0c7;
+  --gotx: #06231d;
+  --zone: #10171a;
+  --zwb: #20180f;
+  --zwl: #8a5a22;
+  --badgebg: #3a1612;
+  --logobg: #4ee3c1;
+  --logotx: #06231d;
+  --note: #6b787d;
+  --gl: #1f2b30;
+
+  color-scheme: dark;
+}
+
+/* Manually selected light theme */
+:root[data-theme="light"] {
+  --bg: #e6f0eb;
+  --side: #f1f8f5;
+  --card: #f7fbf9;
+  --line: #b7d5c8;
+  --tx: #12231d;
+  --mut: #54675f;
+  --teal: #0f766e;
+  --tealbg: #d8f2ec;
+  --red: #c2362b;
+  --amb: #a85a05;
+  --nav: #e3efe9;
+  --navb: #a8cbbb;
+  --navtx: #28403a;
+  --navab: #0f766e;
+  --tx2: #3b5148;
+  --mc: #44594f;
+  --inp: #eaf3ef;
+  --btnbg: #f1f8f5;
+  --btntx: #28403a;
+  --gobg: #0f766e;
+  --gotx: #ffffff;
+  --zone: #eef6f2;
+  --zwb: #fff5e8;
+  --zwl: #e0a25a;
+  --badgebg: #fde4e1;
+  --logobg: #0f766e;
+  --logotx: #ffffff;
+  --note: #587068;
+  --gl: #74bba2;
+
+  color-scheme: light;
+}

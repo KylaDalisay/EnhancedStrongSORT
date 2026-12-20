@@ -1,0 +1,370 @@
+
+/* =========================================
+   EnhancedStrongSORT
+   Phase 2.2 — Animation Styles
+   ========================================= */
+
+/* Animation settings */
+:root {
+  --motion-fast: 160ms;
+  --motion-normal: 280ms;
+  --motion-slow: 420ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Page entrance */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Card entrance */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Modal and expanded panel entrance */
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Notification entrance */
+@keyframes notificationEnter {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Subtle status indicator */
+@keyframes statusPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Main content entrance */
+main.anim > * {
+  animation: pageEnter var(--motion-slow) var(--motion-ease) both;
+}
+
+main.anim > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+main.anim > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+/* Dashboard statistics */
+main.anim .stat {
+  animation: cardEnter var(--motion-slow) var(--motion-ease) both;
+}
+
+main.anim .stat:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+main.anim .stat:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+main.anim .stat:nth-child(4) {
+  animation-delay: 150ms;
+}
+
+/* Cards and dashboard sections */
+.card,
+.stat,
+.zone,
+.step {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) ease,
+    border-color var(--motion-normal) ease;
+}
+
+.stat:hover,
+.zone:hover,
+.step:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.07);
+}
+
+/* Expanded tracking panel */
+.card.big {
+  animation: panelEnter var(--motion-normal) var(--motion-ease) both;
+}
+
+/* Dropdown menu */
+.menu {
+  transform-origin: top right;
+}
+
+.menu.open {
+  animation: panelEnter var(--motion-fast) var(--motion-ease) both;
+}
+
+/* Navigation */
+nav a {
+  transition:
+    color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+/* Buttons */
+button {
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    transform var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+
+button:active:not([disabled]) {
+  transform: scale(0.97);
+}
+
+/* Form fields */
+input,
+select,
+textarea {
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+
+/* Focus feedback */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Alerts and notifications */
+.al {
+  transition:
+    background-color var(--motion-normal) ease,
+    transform var(--motion-normal) var(--motion-ease);
+}
+
+/* Status indicator */
+.clock i {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+/* Prevent unwanted animation on hidden navigation */
+nav.hid {
+  pointer-events: none;
+}
+
+/* Accessibility: respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Motion controller feedback */
+
+.motion-hover {
+  transform: translateY(-2px);
+}
+
+.motion-pressed {
+  transform: scale(0.97) !important;
+}
+
+.motion-click {
+  opacity: 0.75;
+}
+
+.theme-changing {
+  color-scheme: dark;
+}
+
+html[data-theme="light"].theme-changing {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-hover,
+  .motion-pressed,
+  .motion-click {
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* =========================================
+   Room and Camera Management
+   ========================================= */
+
+.room-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.room-card {
+  min-width: 0;
+}
+
+.room-heading,
+.room-camera-main,
+.room-camera-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.room-heading h3 {
+  margin: 5px 0;
+}
+
+.room-code {
+  color: var(--teal);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.room-heading small,
+.room-camera small {
+  display: block;
+  color: var(--tx2);
+  margin-top: 5px;
+}
+
+.room-zones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.room-zones > b {
+  width: 100%;
+  font-size: 13px;
+}
+
+.zone-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 5px 11px;
+  color: var(--tx2);
+  font-size: 12px;
+}
+
+.room-camera-heading {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-bottom: 12px;
+}
+
+.room-camera-heading h3 {
+  margin: 0;
+}
+
+.room-camera {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 10px;
+}
+
+.room-camera-main {
+  justify-content: flex-start;
+}
+
+.room-camera-main > span {
+  margin-left: auto;
+}
+
+.room-camera-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  color: var(--tx2);
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.room-camera .btns {
+  margin-top: 12px;
+}
+
+.room-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 16px;
+}
+
+.room-form,
+.camera-form {
+  margin-top: 16px;
+}
+
+.prototype-note {
+  margin-top: 18px;
+}
+
+.prototype-note p {
+  color: var(--tx2);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+@media (max-width: 650px) {
+  .room-camera-main {
+    align-items: flex-start;
+  }
+
+  .room-camera-main > span {
+    margin-left: 0;
+  }
+
+  .room-camera-meta {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
